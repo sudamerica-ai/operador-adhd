@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERADOR ADHD — Explicado simple</title>
+<meta name="description" content="Un asistente que funciona como un lóbulo frontal externo para TDAH. Explicado con método Feynman: simple, con analogías y diagramas.">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#121826; --card:#161d2e; --line:#26304a;
+    --txt:#e6ebf5; --mut:#9aa7c2; --accent:#5eead4; --accent2:#a78bfa;
+    --green:#4ade80; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.65;font-size:17px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding:70px 0 40px;text-align:center;
+    background:radial-gradient(ellipse at top,rgba(94,234,212,.08),transparent 60%)}
+  h1{font-size:2.6rem;line-height:1.1;margin:.2em 0;letter-spacing:-1px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{color:var(--mut);font-size:1.15rem;max-width:620px;margin:.6em auto}
+  .tag{display:inline-block;font-size:.78rem;letter-spacing:1px;text-transform:uppercase;
+    color:var(--accent);border:1px solid var(--line);border-radius:99px;padding:5px 14px;margin-bottom:18px}
+  h2{font-size:1.7rem;margin:0 0 .1em;letter-spacing:-.5px}
+  .sec{padding:46px 0;border-top:1px solid var(--line)}
+  .sec-n{color:var(--accent2);font-weight:700;font-size:.85rem;letter-spacing:2px}
+  .lead{color:var(--mut);margin-top:0}
+  .feyn{background:linear-gradient(135deg,rgba(167,139,250,.10),rgba(94,234,212,.06));
+    border:1px solid var(--line);border-left:3px solid var(--accent2);
+    border-radius:12px;padding:16px 20px;margin:22px 0}
+  .feyn b{color:var(--accent)}
+  .feyn .lbl{font-size:.75rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:4px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+  .grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+  @media(max-width:640px){.grid{grid-template-columns:1fr} h1{font-size:2rem}}
+  .mini{font-size:.95rem}
+  .mini h4{margin:.1em 0 .3em;font-size:1.05rem}
+  .mini p{margin:.2em 0;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.94rem}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--accent);font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px}
+  td b{color:var(--txt)}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+  .pill{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:99px;font-weight:600}
+  .p-ok{background:rgba(74,222,128,.15);color:var(--green)}
+  .p-warn{background:rgba(251,191,36,.15);color:var(--amber)}
+  .p-bad{background:rgba(248,113,113,.15);color:var(--red)}
+  .mermaid{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0;text-align:center}
+  .price{color:var(--accent);font-weight:700;white-space:nowrap}
+  nav{position:sticky;top:0;background:rgba(11,14,20,.82);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);z-index:10}
+  nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:11px 20px;scrollbar-width:none}
+  nav .wrap::-webkit-scrollbar{display:none}
+  nav a{color:var(--mut);text-decoration:none;font-size:.85rem;white-space:nowrap;
+    padding:5px 11px;border-radius:8px;transition:.15s}
+  nav a:hover{color:var(--txt);background:var(--card)}
+  ul.clean{list-style:none;padding:0}
+  ul.clean li{padding:7px 0 7px 26px;position:relative;color:var(--mut)}
+  ul.clean li::before{content:"→";position:absolute;left:0;color:var(--accent)}
+  .warnbox{border-left:3px solid var(--amber);background:rgba(251,191,36,.07)}
+  .badbox{border-left:3px solid var(--red);background:rgba(248,113,113,.07)}
+  .okbox{border-left:3px solid var(--green);background:rgba(74,222,128,.07)}
+  footer{padding:50px 0;text-align:center;color:var(--mut);font-size:.9rem;border-top:1px solid var(--line)}
+  code{background:var(--bg2);padding:2px 7px;border-radius:6px;font-size:.88em;color:var(--accent)}
+  .kpi{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .kpi div{flex:1;min-width:120px;background:var(--bg2);border:1px solid var(--line);
+    border-radius:12px;padding:14px;text-align:center}
+  .kpi b{display:block;font-size:1.4rem;color:var(--accent)}
+  .kpi span{font-size:.8rem;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="tag">Proyecto personal · TDAH · Método Feynman</span>
+    <h1>El <span class="grad">OPERADOR</span></h1>
+    <p class="sub">Un asistente que llevas puesto todo el día y funciona como un <b>lóbulo frontal externo</b>: ve, oye, recuerda por ti y te empuja en el momento justo. Aquí está explicado simple, con diagramas y honestidad sobre qué dice la ciencia.</p>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#idea">1 · La idea</a>
+  <a href="#existe">2 · ¿Ya existe?</a>
+  <a href="#ciencia">3 · La ciencia</a>
+  <a href="#hardware">4 · Hardware</a>
+  <a href="#refuerzos">5 · Refuerzos</a>
+  <a href="#sensores">6 · Sensores</a>
+  <a href="#band">7 · La band</a>
+  <a href="#compra">8 · Comprar</a>
+  <a href="#fases">9 · Fases</a>
+</div></nav>
+
+<main class="wrap">
+
+<!-- 1 -->
+<section class="sec" id="idea">
+  <span class="sec-n">CAPÍTULO 1</span>
+  <h2>La idea central, en una frase</h2>
+  <p class="lead">El TDAH no es "falta de fuerza de voluntad". Es que el cerebro tiene débil la parte que <i>planifica, recuerda lo que ibas a hacer y mide el tiempo</i>. El OPERADOR le presta esa parte desde afuera.</p>
+
+  <div class="feyn">
+    <span class="lbl">Explícamelo como a un niño</span>
+    Imagina que tu cabeza es una cocina genial pero <b>sin reloj y sin lista de pedidos</b>. Cocinas increíble cuando algo te emociona, pero te olvidas qué estabas haciendo, se te queman cosas y no sabes cuánto tiempo pasó. El OPERADOR es un <b>ayudante que se para a tu lado</b>: anota los pedidos, te avisa "faltan 2 minutos", y cuando terminas un plato te choca los cinco. No cocina por ti — te devuelve el reloj y la lista que tu cabeza no sostiene sola.
+  </div>
+
+  <p>La magia no está en un gadget. Está en un <b>lazo cerrado</b> (closed loop) que da una vuelta completa, todo el día:</p>
+
+  <div class="mermaid">
+flowchart LR
+    A["👁️ SENSAR<br/><small>qué ves, qué oyes,<br/>tu pulso, tu movimiento</small>"] --> B["🧠 PENSAR<br/><small>Claude interpreta:<br/>¿estás enfocado?<br/>¿derivando? ¿estresado?</small>"]
+    B --> C["✨ RESPONDER<br/><small>voz al oído,<br/>vibración, recompensa</small>"]
+    C -.->|y vuelve a empezar| A
+    style A fill:#161d2e,stroke:#5eead4,color:#e6ebf5
+    style B fill:#161d2e,stroke:#a78bfa,color:#e6ebf5
+    style C fill:#161d2e,stroke:#4ade80,color:#e6ebf5
+  </div>
+
+  <p>Cuando el entorno responde a tu <b>estado real</b> (y no a un temporizador ciego), eso ataca de frente los tres dolores del TDAH:</p>
+  <div class="grid">
+    <div class="card mini"><h4>🕳️ "¿Qué estaba haciendo?"</h4><p>Te interrumpen, pierdes el hilo. El OPERADOR guarda el contexto y te lo devuelve por voz.</p></div>
+    <div class="card mini"><h4>⏳ Ceguera del tiempo</h4><p>No sientes pasar el tiempo. Te avisa antes de cada transición, lo hace visible.</p></div>
+    <div class="card mini"><h4>💨 Ideas que se evaporan</h4><p>Hablas la idea en voz alta y queda capturada antes de olvidarla. Manos libres.</p></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sec" id="existe">
+  <span class="sec-n">CAPÍTULO 2</span>
+  <h2>¿Alguien ya hizo esto? Sí — y es código abierto</h2>
+  <p class="lead">No hay que inventar la arquitectura. Varios proyectos ya hacen "gafas/colgante con cámara + micrófono + IA". Se copian, no se reinventan.</p>
+
+  <div class="feyn">
+    <span class="lbl">La clave que lo hace barato</span>
+    El aparato que llevas puesto es <b>tonto a propósito</b>. Solo <b>capta</b> (foto y sonido) y lo manda por radio. Toda la inteligencia pesada — entender, ver, pensar — ocurre en tu <b>teléfono</b>. Es como un walkie-talkie que habla con un cerebro que está en tu bolsillo.
+  </div>
+
+  <table>
+    <tr><th>Proyecto</th><th>Qué hace</th><th>Abierto</th></tr>
+    <tr><td><b>OpenGlass</b></td><td>Convierte cualquier lente en lente-IA por ~US$25. La receta mínima de cámara→IA.</td><td><span class="pill p-ok">sí</span></td></tr>
+    <tr><td><b>Omi</b> (ex-Friend)</td><td>Colgante que escucha el día, transcribe y "recuerda todo". Tiene versión con cámara.</td><td><span class="pill p-ok">sí</span></td></tr>
+    <tr><td><b>ADeus</b></td><td>Wearable que guarda tus datos en TU servidor (privacidad total).</td><td><span class="pill p-ok">sí</span></td></tr>
+    <tr><td><b>Brilliant Labs Halo</b></td><td>Gafas comerciales pero abiertas: cámara + pantalla + audio + SDK. El "atajo" sin soldar.</td><td><span class="pill p-ok">sí · US$299</span></td></tr>
+    <tr><td><b>Ray-Ban Meta</b></td><td>Cámara + audio + IA discretos, pero ecosistema cerrado.</td><td><span class="pill p-bad">no · US$224+</span></td></tr>
+  </table>
+
+  <div class="card badbox mini">
+    <h4>⚠️ Lección de los que murieron</h4>
+    <p>El <b>Humane AI Pin</b> (US$700) quebró y se "brickeó". El que prometió "reemplazar tu teléfono y hacerlo todo" fracasó. Los que sobreviven hacen <b>UNA cosa bien</b> (notas/memoria). → El OPERADOR necesita un núcleo claro: <b>capturar contexto + recordar + empujar transiciones</b>. No un todo-en-uno.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="ciencia">
+  <span class="sec-n">CAPÍTULO 3</span>
+  <h2>La ciencia de la dopamina — sin humo</h2>
+  <p class="lead">Hay mucho producto que promete "entrenar tu cerebro". Aquí va lo honesto: qué tiene respaldo real y qué es marketing.</p>
+
+  <div class="feyn">
+    <span class="lbl">¿Por qué el cerebro TDAH necesita premio YA?</span>
+    En un cerebro típico, la dopamina (la molécula de "vale la pena") se adelanta: aparece cuando <b>imaginas</b> la recompensa futura, y eso te motiva a empezar algo aburrido hoy. En el TDAH esa señal anticipatoria es <b>débil</b> (se llama <i>Dopamine Transfer Deficit</i>). Traducción: "lo haré y la próxima semana me sentiré bien" casi no motiva. <b>"Hazlo y en 3 segundos pasa algo bueno" sí.</b> Por eso el premio debe ser <b>inmediato y con sorpresa</b>.
+  </div>
+
+  <div class="grid">
+    <div class="card okbox mini">
+      <h4 class="ok">✅ Construir sobre esto</h4>
+      <ul class="clean" style="margin:0">
+        <li><b>Premio inmediato</b> (no diferido)</li>
+        <li><b>Planes "si pasa X → hago Y"</b> — lo MEJOR avalado</li>
+        <li><b>Externalizar la memoria</b> (recordar por ti)</li>
+        <li><b>Hacer el tiempo visible</b> en transiciones</li>
+        <li><b>Biofeedback de pulso/HRV</b> (modelo Mightier)</li>
+        <li><b>Body double</b>: "me quedo contigo estos 25 min"</li>
+      </ul>
+    </div>
+    <div class="card badbox mini">
+      <h4 class="bad">✕ Evitar como base</h4>
+      <ul class="clean" style="margin:0">
+        <li><b>Neurofeedback EEG</b>: a ciegas no supera al placebo. Un editorial médico se titula <i>"¿Hora de dejarlo?"</i></li>
+        <li><b>Copiar EndeavorRx</b> (el juego con visto bueno FDA): mejora en tests de laboratorio, pero los padres <b>no vieron diferencia</b> en la vida real</li>
+        <li><b>Castigo y rachas punitivas</b>: generan vergüenza → contraproducente</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card warnbox mini">
+    <h4 class="warn">⚠️ El filo de la navaja</h4>
+    <p>El premio sorpresa usa el <b>mismo circuito que las tragamonedas</b>, y el cerebro TDAH es <b>más vulnerable</b> a engancharse. Regla de oro: la dopamina debe servir para <b>empezar la tarea real</b>, no para quedarte jugando con la app. Ancla el premio a la meta, no a la métrica.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sec" id="hardware">
+  <span class="sec-n">CAPÍTULO 4</span>
+  <h2>La arquitectura: quién hace qué</h2>
+  <p class="lead">Cuatro piezas, cada una en su lugar natural. El teléfono es el cerebro; el resto son los sentidos y la voz.</p>
+
+  <div class="mermaid">
+flowchart TB
+    subgraph LENTES["👓 LENTES (XIAO ESP32-S3 Sense)"]
+        cam["📷 cámara · lo que ves"]
+        mic["🎙️ micrófono · lo que oís"]
+        vib["📳 motor vibración · nudges"]
+        imu["📐 IMU · postura/movimiento"]
+    end
+    subgraph BAND["⌚ BAND (muñeca)"]
+        hr["❤️ pulso / HRV"]
+        scr["🟢 pantalla · refuerzo visual"]
+    end
+    PHONE["📱 TELÉFONO = CEREBRO<br/><b>Claude API decide</b><br/>escucha · contexto · GPS"]
+    HEAD["🦴 AUDÍFONOS conducción ósea<br/>voz + sonidos · solo vos oís"]
+
+    cam & mic & imu --> PHONE
+    hr --> PHONE
+    PHONE --> vib
+    PHONE --> scr
+    PHONE --> HEAD
+    style LENTES fill:#121826,stroke:#5eead4,color:#e6ebf5
+    style BAND fill:#121826,stroke:#a78bfa,color:#e6ebf5
+    style PHONE fill:#161d2e,stroke:#fbbf24,color:#e6ebf5
+    style HEAD fill:#161d2e,stroke:#4ade80,color:#e6ebf5
+  </div>
+
+  <div class="feyn">
+    <span class="lbl">¿Por qué los audífonos de conducción ósea?</span>
+    Los normales <b>tapan</b> tu oído y te aíslan del mundo (malo para todo el día). Los de conducción ósea <b>vibran sobre el pómulo</b> y te mandan el sonido por el hueso, dejando tu oreja <b>libre</b>: oyes a tu hijo, el timbre, el tráfico <i>y</i> al OPERADOR encima. Y como el volumen es bajo y dirigido, nadie más lo escucha. Elegido: <b>Lenovo Thinkplus X3 Pro</b> (IP56, aguanta sudor, +1000 reseñas).
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sec" id="refuerzos">
+  <span class="sec-n">CAPÍTULO 5</span>
+  <h2>El sistema de refuerzos (tipo tragamonedas, pero sano)</h2>
+  <p class="lead">Premio garantizado siempre + premio sorpresa a veces. Y para "despertarte del piloto automático": vibración, <b>no</b> corriente.</p>
+
+  <div class="feyn">
+    <span class="lbl">El truco de la rata y la palanca</span>
+    Si a una rata le das comida <b>cada vez</b> que aprieta la palanca, se aburre. Si le das comida <b>a veces, sin que sepa cuándo</b>, aprieta como loca. Esa <b>incertidumbre</b> es lo que más dispara la dopamina. El OPERADOR lo usa a tu favor: cada logro tiene un premio chico seguro, y <b>1 de cada 5–8 veces</b> cae un "jackpot" sorpresa. Tu cerebro se engancha en <b>empezar tareas</b>, no en una droga.
+  </div>
+
+  <div class="mermaid">
+flowchart TD
+    G["✅ Hiciste algo bien<br/>(empezaste / completaste / transición a tiempo)"] --> P["🟢 Premio BASE<br/>voz + sonido corto + toque suave<br/><small>SIEMPRE, inmediato</small>"]
+    G --> J{"🎲 ¿azar ~15-20%?"}
+    J -->|sí| JP["🎰 JACKPOT<br/>fanfarria + animación en la band<br/><small>impredecible, rotando novedad</small>"]
+    J -->|no| N["(nada extra)"]
+
+    T["⚠️ Conducta-trampa<br/>(doomscroll, evasión larga)"] --> S1["1· aviso por voz"]
+    S1 --> S2["2· vibración fuerte en los lentes<br/><small>pattern interrupt — suele bastar</small>"]
+    S2 --> S3["3· (opcional) vibración insistente<br/><small>NUNCA corriente eléctrica</small>"]
+    style P fill:#161d2e,stroke:#4ade80,color:#e6ebf5
+    style JP fill:#161d2e,stroke:#fbbf24,color:#e6ebf5
+    style T fill:#161d2e,stroke:#f87171,color:#e6ebf5
+  </div>
+
+  <div class="card okbox mini">
+    <h4 class="ok">Decisión: vibración en vez de electricidad</h4>
+    <p>La idea inicial de un "zap" eléctrico se descartó: poca evidencia en TDAH (el castigo da vergüenza/ansiedad) y riesgo físico real. La <b>vibración fuerte</b> hace el mismo trabajo de "despertarte" sin ningún peligro. El motor va en la <b>patilla de los lentes</b>, controlado por el chip que ya está ahí.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="sensores">
+  <span class="sec-n">CAPÍTULO 6</span>
+  <h2>Sensores y batería: dormir para durar</h2>
+  <p class="lead">La cámara no graba todo el rato (gastaría la batería en una hora). Duerme, y despierta solo para mirar.</p>
+
+  <div class="feyn">
+    <span class="lbl">Como un gato</span>
+    El aparato de los lentes hace como un gato: <b>duerme el 99% del tiempo</b> gastando casi nada. Cuando aprietas un botón, haces un gesto, o pasa un rato, <b>abre un ojo</b>, toma la foto, la manda, y vuelve a dormir. Así una batería chiquita dura <b>días</b> en vez de una hora. (El "escuchar siempre" lo hace el teléfono, que tiene batería grande.)
+  </div>
+
+  <div class="mermaid">
+flowchart LR
+    Z["😴 Deep sleep<br/><small>microamperios</small>"] -->|botón / gesto / timer| W["👁️ Despierta"]
+    W --> C["📸 Foto"] --> U["📡 Envía"] --> Z
+    style Z fill:#161d2e,stroke:#a78bfa,color:#e6ebf5
+    style C fill:#161d2e,stroke:#5eead4,color:#e6ebf5
+  </div>
+
+  <h3 style="font-size:1.15rem;margin-top:30px">Qué sensar y dónde — y qué hace el OPERADOR con eso</h3>
+  <table>
+    <tr><th>Señal</th><th>Dónde</th><th>El OPERADOR responde…</th></tr>
+    <tr><td><b>Movimiento / postura</b> (IMU)</td><td>lentes</td><td>"llevas 90 min quieto, párate 2 min" · "¿cabeza gacha en el cel a propósito?"</td></tr>
+    <tr><td><b>Pulso / HRV</b></td><td>muñeca</td><td>HRV cae → "respira, pausa de 1 minuto"</td></tr>
+    <tr><td><b>Sueño</b></td><td>muñeca (noche)</td><td>dormiste mal → baja la exigencia, más nudges</td></tr>
+    <tr><td><b>Ruido / luz ambiente</b></td><td>lentes</td><td>entorno caótico → "¿cambiamos de lugar?"</td></tr>
+    <tr><td><b>Ubicación / uso del cel</b></td><td>teléfono</td><td>contexto: escritorio, gym, doomscrolling</td></tr>
+  </table>
+</section>
+
+<!-- 7 -->
+<section class="sec" id="band">
+  <span class="sec-n">CAPÍTULO 7</span>
+  <h2>La band: sensar + vibrar + refuerzo visual</h2>
+  <p class="lead">La muñeca es el mejor lugar para el pulso y el sueño. Y si la pantalla es programable, sirve de premio visual.</p>
+
+  <div class="feyn">
+    <span class="lbl">Dos formas de "programable"</span>
+    <b>Nivel A — mandar órdenes desde el teléfono:</b> leer sensores y disparar vibración/avisos. Esto se logra con casi cualquier band (Mi, Huawei, Amazfit) usando <b>Gadgetbridge</b>, una app abierta que las controla sin la nube del fabricante.<br><br>
+    <b>Nivel B — correr TU código EN el reloj:</b> dibujar tus propias pantallas (animación de jackpot, timer). Esto solo lo dan los relojes abiertos… y las <b>Amazfit con Zepp OS</b>, que tienen un SDK oficial de "mini-apps en JavaScript".
+  </div>
+
+  <table>
+    <tr><th>Opción</th><th>Refuerzo visual</th><th>Datos salud</th><th>Precio</th></tr>
+    <tr><td><b>Amazfit (Zepp OS)</b> 🥇</td><td><span class="ok">control total (JS)</span></td><td><span class="ok">muy buenos</span></td><td class="price">~$50–90</td></tr>
+    <tr><td>Mi Band 8 + Gadgetbridge</td><td><span class="warn">solo avisos</span></td><td><span class="ok">los mejores</span></td><td class="price">~$40</td></tr>
+    <tr><td>Bangle.js 2 (open source)</td><td><span class="ok">control total (JS)</span></td><td><span class="warn">decentes</span></td><td class="price">~$80</td></tr>
+    <tr><td>Huawei + Gadgetbridge</td><td><span class="warn">solo avisos</span></td><td><span class="ok">buenos</span></td><td class="price">la que tengas</td></tr>
+  </table>
+  <p class="mini" style="color:var(--mut)">Recomendada: <b>Amazfit con Zepp OS</b> — mainstream, local, y la única popular que deja correr tus mini-apps en JavaScript (perfecto para el refuerzo visual en la muñeca, y cómodo para iterar con Claude Code).</p>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="compra">
+  <span class="sec-n">CAPÍTULO 8</span>
+  <h2>Qué comprar — tres niveles</h2>
+  <p class="lead">Reutilizas lo que ya tienes (Quest 3, ESP32, teléfono, baterías). Solo los audífonos son de fábrica; lo demás se construye.</p>
+
+  <div class="card">
+    <h4 style="margin-top:0">🟢 Kit mínimo · valida la voz casi gratis</h4>
+    <p class="mini" style="color:var(--mut)">Mic INMP441 (~$2) + tu ESP32 actual + tus audífonos + motor de vibración (~$2). El teléfono hace todo lo demás.</p>
+    <div class="kpi"><div><b>~$7–15</b><span>inversión</span></div><div><b>3–5 días</b><span>construir</span></div></div>
+  </div>
+
+  <div class="card" style="border-color:var(--accent)">
+    <h4 style="margin-top:0">⭐ Kit medio · el punto dulce (audio + visión + estado)</h4>
+    <table style="margin:8px 0">
+      <tr><td><b>XIAO ESP32-S3 Sense</b> — cámara + mic</td><td class="price">~$20</td></tr>
+      <tr><td>Audífonos conducción ósea (Lenovo X3 Pro)</td><td class="price">~$34</td></tr>
+      <tr><td>IMU (movimiento) + MAX30102 (pulso)</td><td class="price">~$4</td></tr>
+      <tr><td>DRV2605L + motor LRA (vibración fina)</td><td class="price">~$7</td></tr>
+      <tr><td>Batería LiPo + cables + impresión 3D</td><td class="price">~$15</td></tr>
+    </table>
+    <div class="kpi"><div><b>~$80</b><span>total</span></div><div><b>Amazfit</b><span>band (si la revives)</span></div></div>
+  </div>
+
+  <div class="card">
+    <h4 style="margin-top:0">🚀 Kit alto · sin soldar</h4>
+    <p class="mini" style="color:var(--mut)"><b>Brilliant Labs Halo (~$299)</b>: cámara + pantalla + audio + SDK abierto. El Ray-Ban DIY listo para programar.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sec" id="fases">
+  <span class="sec-n">CAPÍTULO 9</span>
+  <h2>El camino: de cero a wearable</h2>
+  <p class="lead">Cada fase funciona sola y es la base de la siguiente. Empiezas hoy, sin comprar nada.</p>
+
+  <div class="mermaid">
+flowchart LR
+    F0["FASE 0<br/>Solo software<br/><small>voz ↔ Claude<br/>en el teléfono</small><br/>$0 · 1 sem"]
+    F1["FASE 1<br/>+ botón/LED ESP32<br/><small>interfaz física</small><br/>~$2"]
+    F2["FASE 2<br/>+ visión y estado<br/><small>XIAO Sense + sensores</small><br/>~$60"]
+    F3["FASE 3<br/>Wearable / gafas<br/><small>PCB propio o Halo</small><br/>mes 2+"]
+    F0 --> F1 --> F2 --> F3
+    style F0 fill:#161d2e,stroke:#4ade80,color:#e6ebf5
+    style F1 fill:#161d2e,stroke:#5eead4,color:#e6ebf5
+    style F2 fill:#161d2e,stroke:#a78bfa,color:#e6ebf5
+    style F3 fill:#161d2e,stroke:#fbbf24,color:#e6ebf5
+  </div>
+
+  <div class="feyn">
+    <span class="lbl">Por qué empezar por software</span>
+    Antes de soldar nada, en una semana puedes tener al OPERADOR <b>hablándote por los audífonos desde el teléfono</b>: lo escuchas, captura tus ideas, te recuerda qué hacías, te empuja en las transiciones. Eso ya resuelve el 80%. Recién cuando lo uses de verdad sabrás qué hardware <i>te falta sentir</i> — y ahí compras con criterio.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>OPERADOR ADHD</b> — documento vivo del proyecto · Sudamérica AI · 2026</p>
+    <p style="font-size:.82rem">Hecho con método Feynman: si no se puede explicar simple, no se entendió. · Construido con Claude Code.</p>
+  </div>
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad:true,
+    theme:'dark',
+    themeVariables:{
+      fontFamily:'-apple-system,Segoe UI,Roboto,sans-serif',
+      primaryColor:'#161d2e', primaryTextColor:'#e6ebf5',
+      primaryBorderColor:'#5eead4', lineColor:'#9aa7c2',
+      fontSize:'15px'
+    },
+    flowchart:{curve:'basis', padding:14}
+  });
+</script>
+</body>
+</html>
