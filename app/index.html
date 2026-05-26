@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b1020" />
+<title>OPERADOR</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<style>
+  :root{
+    --bg:#0b1020; --panel:#141b33; --panel2:#1b2444;
+    --txt:#eef2ff; --dim:#8da2c0; --accent:#5b8cff; --good:#36d399;
+    --warn:#fbbd23; --bad:#f87272; --ring:#5b8cff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #15203f 0%, var(--bg) 55%);
+    color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    display:flex; flex-direction:column; min-height:100%;
+    -webkit-tap-highlight-color:transparent;
+  }
+  header{display:flex; align-items:center; justify-content:space-between; padding:14px 18px}
+  .brand{font-weight:800; letter-spacing:.18em; font-size:14px; color:var(--dim)}
+  .brand b{color:var(--txt)}
+  .gear{background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;padding:6px}
+
+  main{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:8px 18px; gap:18px}
+
+  /* Timer body-double */
+  #focus{display:none; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:460px}
+  #focus.on{display:flex}
+  .focusTask{color:var(--dim); font-size:14px; text-align:center}
+  .clock{font-size:64px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1}
+  .bar{width:100%; height:8px; border-radius:8px; background:var(--panel2); overflow:hidden}
+  .bar>i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--good)); transition:width 1s linear}
+  .focusBtns{display:flex; gap:10px; margin-top:4px}
+  .mini{background:var(--panel2); color:var(--txt); border:none; border-radius:10px; padding:8px 14px; font-size:13px; cursor:pointer}
+
+  /* Botón hablar */
+  .talkWrap{display:flex; flex-direction:column; align-items:center; gap:12px}
+  #talk{
+    width:180px; height:180px; border-radius:50%; border:none; cursor:pointer;
+    background:radial-gradient(circle at 30% 25%, #6f9bff, #3a63d0);
+    color:white; font-size:19px; font-weight:700; box-shadow:0 18px 50px rgba(91,140,255,.35);
+    transition:transform .12s ease, box-shadow .2s; user-select:none;
+  }
+  #talk:active{transform:scale(.96)}
+  #talk.listening{animation:pulse 1.2s infinite; background:radial-gradient(circle at 30% 25%, #46e6a4, #1aa873)}
+  #talk.thinking{background:radial-gradient(circle at 30% 25%, #ffd56b, #e0a020); animation:none}
+  #talk.speaking{background:radial-gradient(circle at 30% 25%, #b59bff, #7a52e0)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(54,211,153,.5)}70%{box-shadow:0 0 0 26px rgba(54,211,153,0)}100%{box-shadow:0 0 0 0 rgba(54,211,153,0)}}
+  .hint{color:var(--dim); font-size:13px; min-height:18px; text-align:center}
+
+  /* Diálogo */
+  #log{width:100%; max-width:520px; display:flex; flex-direction:column; gap:8px; margin-top:4px}
+  .msg{padding:10px 14px; border-radius:14px; font-size:15px; line-height:1.4; max-width:85%}
+  .msg.op{background:var(--panel); align-self:flex-start; border-bottom-left-radius:4px}
+  .msg.me{background:var(--accent); color:white; align-self:flex-end; border-bottom-right-radius:4px}
+
+  /* Paneles recall */
+  .panels{width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px}
+  .card{background:var(--panel); border-radius:14px; padding:12px 14px}
+  .card h3{margin:0 0 6px; font-size:12px; letter-spacing:.12em; color:var(--dim); text-transform:uppercase}
+  .card .ctx{font-size:15px}
+  ul.list{margin:0; padding-left:18px; font-size:14px; color:var(--txt)}
+  ul.list li{margin:3px 0}
+  .empty{color:var(--dim); font-size:14px}
+
+  /* Celebrate */
+  #burst{position:fixed; inset:0; pointer-events:none; display:none; align-items:center; justify-content:center; font-size:80px; z-index:40}
+  #burst.go{display:flex; animation:pop .9s ease}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:0}}
+
+  /* Settings */
+  dialog{background:var(--panel); color:var(--txt); border:1px solid var(--panel2); border-radius:16px; padding:18px; width:min(92vw,420px)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{margin:0 0 12px; font-size:18px}
+  label{display:block; font-size:13px; color:var(--dim); margin:10px 0 4px}
+  input[type=text],input[type=url]{width:100%; padding:10px; border-radius:10px; border:1px solid var(--panel2); background:var(--bg); color:var(--txt)}
+  .row{display:flex; align-items:center; gap:8px; margin-top:12px}
+  .row input{width:auto}
+  .btns{display:flex; gap:10px; margin-top:16px; justify-content:flex-end}
+  .btn{background:var(--accent); color:white; border:none; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer}
+  .btn.ghost{background:var(--panel2)}
+  footer{padding:10px; text-align:center; color:var(--dim); font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>OPERADOR</b> · copiloto TDAH</div>
+  <button class="gear" id="gear" aria-label="ajustes">⚙</button>
+</header>
+
+<main>
+  <section id="focus">
+    <div class="focusTask" id="focusTask">Foco</div>
+    <div class="clock" id="clock">25:00</div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="focusBtns">
+      <button class="mini" id="addMin">+5 min</button>
+      <button class="mini" id="endFocus">Terminar</button>
+    </div>
+  </section>
+
+  <div class="talkWrap">
+    <button id="talk">Mantener<br/>para hablar</button>
+    <div class="hint" id="hint">Tocá y mantené. Soltá cuando termines.</div>
+  </div>
+
+  <section id="log"></section>
+
+  <section class="panels">
+    <div class="card">
+      <h3>Qué estaba haciendo</h3>
+      <div class="ctx" id="ctx"><span class="empty">— nada en curso —</span></div>
+    </div>
+    <div class="card">
+      <h3>Capturado</h3>
+      <ul class="list" id="notes"><li class="empty" style="list-style:none">— vacío —</li></ul>
+    </div>
+    <div class="card">
+      <h3>Planes si–entonces</h3>
+      <ul class="list" id="plans"><li class="empty" style="list-style:none">— vacío —</li></ul>
+    </div>
+  </section>
+</main>
+
+<div id="burst">🎉</div>
+
+<dialog id="settings">
+  <h2>Ajustes</h2>
+  <label>URL del backend (Cloudflare Worker)</label>
+  <input type="url" id="apiUrl" placeholder="https://operador.tu-subdominio.workers.dev" />
+  <label>Idioma de reconocimiento</label>
+  <input type="text" id="lang" value="es-CL" />
+  <div class="row">
+    <input type="checkbox" id="useEleven" />
+    <label for="useEleven" style="margin:0">Usar voz ElevenLabs (mejor, gasta cuota). Si está apagado, usa la voz del teléfono.</label>
+  </div>
+  <div class="btns">
+    <button class="btn ghost" id="resetState">Borrar memoria</button>
+    <button class="btn" id="saveCfg">Guardar</button>
+  </div>
+</dialog>
+
+<footer>OPERADOR MVP · push-to-talk · Claude + ElevenLabs · datos en este teléfono</footer>
+
+<script>
+// ---------------- Estado y config ----------------
+const LS = {
+  cfg: "operador_cfg",
+  state: "operador_state",
+};
+const defaultCfg = {
+  // Rellenar tras desplegar el Worker; editable en Ajustes.
+  apiUrl: "",
+  lang: "es-CL",
+  useEleven: false,
+};
+let cfg = Object.assign({}, defaultCfg, JSON.parse(localStorage.getItem(LS.cfg) || "{}"));
+let state = JSON.parse(localStorage.getItem(LS.state) || "null") || {
+  context: null, notes: [], plans: [], focus: null,
+};
+let history = []; // conversación (no persistida entre sesiones, liviana)
+
+function saveCfg(){ localStorage.setItem(LS.cfg, JSON.stringify(cfg)); }
+function saveState(){ localStorage.setItem(LS.state, JSON.stringify(state)); renderPanels(); }
+
+// ---------------- Render ----------------
+const el = (id)=>document.getElementById(id);
+function renderPanels(){
+  el("ctx").innerHTML = state.context ? esc(state.context) : '<span class="empty">— nada en curso —</span>';
+  el("notes").innerHTML = state.notes.length
+    ? state.notes.slice(-6).map(n=>`<li>${esc(n)}</li>`).join("")
+    : '<li class="empty" style="list-style:none">— vacío —</li>';
+  el("plans").innerHTML = state.plans.length
+    ? state.plans.slice(-6).map(p=>`<li><b>si</b> ${esc(p.if)} <b>→</b> ${esc(p.then)}</li>`).join("")
+    : '<li class="empty" style="list-style:none">— vacío —</li>';
+}
+function esc(s){ return (s||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function addMsg(text, who){
+  const d=document.createElement("div"); d.className="msg "+who; d.textContent=text;
+  el("log").appendChild(d); el("log").scrollIntoView({block:"end"});
+  while(el("log").children.length>8) el("log").removeChild(el("log").firstChild);
+}
+function setHint(t){ el("hint").textContent=t; }
+function setBtn(cls){ const b=el("talk"); b.className=""; if(cls) b.classList.add(cls); }
+
+// ---------------- Acciones que ejecuta la app ----------------
+function runActions(actions){
+  for(const a of (actions||[])){
+    switch(a.type){
+      case "start_focus": startFocus(a.minutes||25, a.task||state.context||"Foco"); break;
+      case "stop_focus": endFocus(); break;
+      case "set_context": state.context=a.task; saveState(); break;
+      case "save_note": if(a.text){ state.notes.push(a.text); saveState(); } break;
+      case "if_then": if(a.if&&a.then){ state.plans.push({if:a.if,then:a.then}); saveState(); } break;
+      case "celebrate": celebrate(a.intensity||"med"); break;
+    }
+  }
+}
+function celebrate(intensity){
+  const b=el("burst");
+  b.textContent = intensity==="high" ? "🎉🎉🎉" : intensity==="low" ? "✨" : "🎉";
+  b.classList.remove("go"); void b.offsetWidth; b.classList.add("go");
+  if(navigator.vibrate) navigator.vibrate(intensity==="high"?[60,40,60]:30);
+}
+
+// ---------------- Body-double timer ----------------
+let focusTimer=null;
+function startFocus(min, task){
+  state.focus={task, total:min*60, left:min*60, started:Date.now()};
+  el("focus").classList.add("on"); el("focusTask").textContent=task;
+  saveState(); tickFocus(); clearInterval(focusTimer);
+  focusTimer=setInterval(()=>{ state.focus.left--; tickFocus();
+    if(state.focus.left===Math.floor(state.focus.total*0.5)) operadorSays("Mitad del camino. Vas bien.");
+    if(state.focus.left===120) operadorSays("Dos minutos. Empezá a cerrar lo que estás haciendo.");
+    if(state.focus.left<=0){ endFocus(); operadorSays("¡Listo! Terminaste la sesión. Eso cuenta.",[{type:"celebrate",intensity:"high"}]); }
+  },1000);
+}
+function tickFocus(){
+  if(!state.focus) return;
+  const s=Math.max(0,state.focus.left);
+  el("clock").textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+  el("barFill").style.width=(100*(state.focus.total-s)/state.focus.total)+"%";
+}
+function endFocus(){ clearInterval(focusTimer); state.focus=null; el("focus").classList.remove("on"); saveState(); }
+el("addMin").onclick=()=>{ if(state.focus){ state.focus.left+=300; state.focus.total+=300; tickFocus(); } };
+el("endFocus").onclick=()=>{ endFocus(); };
+
+// ---------------- TTS (voz del teléfono o ElevenLabs) ----------------
+let currentAudio=null;
+async function speak(text){
+  setBtn("speaking");
+  if(cfg.useEleven && cfg.apiUrl){
+    try{
+      const r=await fetch(cfg.apiUrl.replace(/\/$/,"")+"/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+      if(r.ok){ const blob=await r.blob(); const url=URL.createObjectURL(blob);
+        currentAudio=new Audio(url); await currentAudio.play().catch(()=>{});
+        currentAudio.onended=()=>{ setBtn(""); URL.revokeObjectURL(url); };
+        return;
+      }
+    }catch(e){ /* cae a voz del teléfono */ }
+  }
+  // Voz nativa del navegador
+  try{
+    const u=new SpeechSynthesisUtterance(text); u.lang=cfg.lang||"es-CL"; u.rate=1.03;
+    u.onend=()=>setBtn(""); speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ setBtn(""); }
+}
+
+// Helper: OPERADOR dice algo proactivo (timer) sin pasar por el LLM
+function operadorSays(text, actions){ addMsg(text,"op"); runActions(actions); speak(text); }
+
+// ---------------- Llamada al cerebro ----------------
+async function ask(userText){
+  if(!cfg.apiUrl){ setHint("Configurá la URL del backend en ⚙"); el("settings").showModal(); return; }
+  addMsg(userText,"me");
+  history.push({role:"user",content:userText});
+  setBtn("thinking"); setHint("OPERADOR está pensando…");
+  try{
+    const r=await fetch(cfg.apiUrl.replace(/\/$/,"")+"/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:history, state})
+    });
+    const data=await r.json();
+    if(data.error){ addMsg("⚠ "+(data.error),"op"); setBtn(""); setHint("Error del backend"); return; }
+    history.push({role:"assistant",content:JSON.stringify(data)});
+    runActions(data.actions);
+    addMsg(data.say,"op");
+    setHint("Tocá y mantené para responder.");
+    await speak(data.say);
+  }catch(e){
+    addMsg("⚠ No pude conectar con el backend.","op"); setBtn(""); setHint("Sin conexión al backend");
+  }
+}
+
+// ---------------- STT push-to-talk (Web Speech API) ----------------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec=null, holding=false, finalText="";
+function setupRec(){
+  if(!SR){ setHint("Este navegador no soporta dictado. Usá Chrome en Android."); return; }
+  rec=new SR(); rec.lang=cfg.lang||"es-CL"; rec.interimResults=true; rec.continuous=true;
+  rec.onresult=(e)=>{ let t=""; for(let i=e.resultIndex;i<e.results.length;i++) t+=e.results[i][0].transcript; finalText=t; setHint("“"+t+"”"); };
+  rec.onerror=(e)=>{ setHint("Dictado: "+e.error); };
+}
+function startListen(){
+  if(!rec) setupRec(); if(!rec) return;
+  if(currentAudio){ currentAudio.pause(); } speechSynthesis.cancel();
+  finalText=""; holding=true; setBtn("listening"); setHint("Escuchando… hablá.");
+  try{ rec.start(); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+function stopListen(){
+  if(!holding) return; holding=false;
+  try{ rec.stop(); }catch(e){}
+  setBtn("");
+  setTimeout(()=>{ const t=finalText.trim(); if(t) ask(t); else setHint("No te escuché. Probá de nuevo."); }, 250);
+}
+const talk=el("talk");
+talk.addEventListener("mousedown",startListen);
+talk.addEventListener("touchstart",(e)=>{e.preventDefault();startListen();},{passive:false});
+talk.addEventListener("mouseup",stopListen);
+talk.addEventListener("mouseleave",()=>{ if(holding) stopListen(); });
+talk.addEventListener("touchend",(e)=>{e.preventDefault();stopListen();},{passive:false});
+
+// ---------------- Settings UI ----------------
+el("gear").onclick=()=>{ el("apiUrl").value=cfg.apiUrl; el("lang").value=cfg.lang; el("useEleven").checked=cfg.useEleven; el("settings").showModal(); };
+el("saveCfg").onclick=()=>{ cfg.apiUrl=el("apiUrl").value.trim(); cfg.lang=el("lang").value.trim()||"es-CL"; cfg.useEleven=el("useEleven").checked; saveCfg(); if(rec) rec.lang=cfg.lang; el("settings").close(); setHint("Listo. Tocá y mantené para hablar."); };
+el("resetState").onclick=()=>{ if(confirm("¿Borrar contexto, notas y planes?")){ state={context:null,notes:[],plans:[],focus:null}; history=[]; endFocus(); saveState(); el("log").innerHTML=""; } };
+
+// ---------------- Init ----------------
+renderPanels();
+if(state.focus){ // restaurar foco si recargó
+  const elapsed=Math.floor((Date.now()-state.focus.started)/1000);
+  state.focus.left=Math.max(0,state.focus.total-elapsed);
+  if(state.focus.left>0) startFocus(Math.ceil(state.focus.left/60), state.focus.task);
+  else endFocus();
+}
+if(!cfg.apiUrl) setHint("Primero configurá el backend en ⚙");
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
