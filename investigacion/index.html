@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERADOR ADHD · Lazo de voz Google Cloud — Investigación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0f; --bg2:#0f0f17; --panel:#12121c; --panel2:#171723;
+    --line:#222232; --green:#00ff88; --cyan:#00d4ff; --alert:#ff3366;
+    --amber:#ffb648; --txt:#d9dbe6; --dim:#8a8da3; --dimmer:#5a5d72;
+    --mono:'JetBrains Mono',ui-monospace,monospace; --sans:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6;
+    background-image:radial-gradient(circle at 15% -10%,rgba(0,212,255,.07),transparent 45%),
+      radial-gradient(circle at 100% 0%,rgba(0,255,136,.06),transparent 40%);
+    background-attachment:fixed;}
+  ::selection{background:var(--green);color:#000}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.mono{font-family:var(--mono)}
+
+  /* layout */
+  .wrap{display:grid;grid-template-columns:248px 1fr;max-width:1400px;margin:0 auto;min-height:100vh}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line);
+    padding:28px 18px;background:rgba(10,10,15,.6);backdrop-filter:blur(6px)}
+  nav .brand{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:2px;color:var(--green);margin-bottom:2px}
+  nav .sub{font-family:var(--mono);font-size:10px;color:var(--dimmer);letter-spacing:1px;margin-bottom:26px}
+  nav a{display:block;color:var(--dim);font-size:13px;padding:7px 10px;border-radius:6px;border-left:2px solid transparent;transition:.15s}
+  nav a:hover{color:var(--txt);background:var(--panel);text-decoration:none}
+  nav a .n{font-family:var(--mono);color:var(--dimmer);font-size:11px;margin-right:8px}
+  main{padding:46px 54px 120px;max-width:1000px}
+  @media(max-width:880px){.wrap{grid-template-columns:1fr}nav{display:none}main{padding:30px 20px 80px}}
+
+  section{margin-bottom:64px;scroll-margin-top:24px}
+  h1{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1.15}
+  h2{font-size:13px;font-family:var(--mono);letter-spacing:3px;text-transform:uppercase;color:var(--green);
+    margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  h2 .hash{color:var(--dimmer)}
+  h3{font-size:18px;font-weight:600;margin:26px 0 10px}
+  p{margin-bottom:12px;color:var(--txt)}
+  .lead{font-size:17px;color:var(--dim)}
+  ul,ol{margin:0 0 14px 20px}
+  li{margin-bottom:7px}
+  strong{color:#fff;font-weight:600}
+
+  /* hero */
+  .hero{padding:26px 0 8px;border-bottom:1px solid var(--line);margin-bottom:46px}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:2px;
+    color:var(--green);border:1px solid var(--green);border-radius:30px;padding:5px 14px;margin-bottom:20px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .hero .meta{font-family:var(--mono);font-size:12px;color:var(--dimmer);margin-top:18px}
+  .hero .meta b{color:var(--cyan)}
+
+  /* verdict cards */
+  .verdict{display:grid;gap:14px;margin:8px 0}
+  .vcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:8px;padding:18px 20px}
+  .vcard.cyan{border-left-color:var(--cyan)}
+  .vcard.alert{border-left-color:var(--alert)}
+  .vcard .vh{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--green);margin-bottom:7px;text-transform:uppercase}
+  .vcard.cyan .vh{color:var(--cyan)}.vcard.alert .vh{color:var(--alert)}
+  .vcard p{margin:0;font-size:14.5px}
+
+  /* tables */
+  .tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel2);font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--dim);
+    text-transform:uppercase;position:sticky;top:0}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(0,212,255,.03)}
+  td.win{color:var(--green);font-weight:600}
+  .pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:4px;line-height:1.7}
+  .ok{background:rgba(0,255,136,.12);color:var(--green)}
+  .no{background:rgba(255,51,102,.12);color:var(--alert)}
+  .mid{background:rgba(255,182,72,.12);color:var(--amber)}
+  .score{font-family:var(--mono);font-weight:700}
+  .winner-row{background:rgba(0,255,136,.05)!important}
+  .winner-row td:first-child{box-shadow:inset 3px 0 0 var(--green)}
+
+  /* diagram */
+  pre.diagram{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:22px;overflow-x:auto;
+    font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--cyan)}
+  pre.diagram .g{color:var(--green)}
+  pre.diagram .d{color:var(--dim)}
+  pre.diagram .a{color:var(--alert)}
+
+  /* model cards */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:880px){.grid2{grid-template-columns:1fr}}
+  .mcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+  .mcard .mt{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--cyan);margin-bottom:4px}
+  .mcard .mv{font-size:20px;font-weight:700;color:#fff;margin-bottom:14px}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.5px}
+  .kv .v{text-align:right;font-weight:500}
+
+  /* callout */
+  .callout{background:linear-gradient(180deg,rgba(255,51,102,.08),rgba(255,51,102,.02));
+    border:1px solid rgba(255,51,102,.35);border-radius:8px;padding:20px 22px;margin:18px 0}
+  .callout .ct{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;color:var(--alert);text-transform:uppercase;margin-bottom:8px}
+  .callout.cyan{background:linear-gradient(180deg,rgba(0,212,255,.07),rgba(0,212,255,.01));border-color:rgba(0,212,255,.3)}
+  .callout.cyan .ct{color:var(--cyan)}
+
+  /* steps */
+  ol.steps{list-style:none;margin-left:0;counter-reset:s}
+  ol.steps>li{counter-increment:s;position:relative;padding:14px 0 14px 52px;border-bottom:1px solid var(--line)}
+  ol.steps>li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:13px;
+    font-family:var(--mono);font-weight:700;color:var(--green);font-size:14px;
+    border:1px solid var(--line);border-radius:6px;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+  ol.steps>li:last-child{border-bottom:none}
+
+  /* cost bars */
+  .bar{display:grid;grid-template-columns:160px 1fr 90px;align-items:center;gap:14px;margin:9px 0;font-size:13px}
+  .bar .lbl{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .bar .track{height:18px;background:var(--panel2);border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+  .bar .fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+  .bar .amt{font-family:var(--mono);font-weight:600;text-align:right;color:#fff}
+
+  /* gotchas */
+  .gota{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .gota:last-child{border-bottom:none}
+  .gota .num{font-family:var(--mono);color:var(--amber);font-weight:700;flex-shrink:0;width:26px}
+  .gota .gt{font-size:13.5px}
+  .gota .gt b{color:#fff}
+
+  /* footer / sources */
+  details.src{border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:var(--panel);overflow:hidden}
+  details.src summary{cursor:pointer;padding:13px 18px;font-family:var(--mono);font-size:13px;color:var(--cyan);list-style:none}
+  details.src summary::-webkit-details-marker{display:none}
+  details.src summary:before{content:'▸ ';color:var(--dimmer)}
+  details.src[open] summary:before{content:'▾ '}
+  details.src .body{padding:4px 18px 16px;font-size:12.5px}
+  details.src .body li{color:var(--dim)}
+  footer{border-top:1px solid var(--line);margin-top:60px;padding-top:24px;font-family:var(--mono);font-size:11px;color:var(--dimmer)}
+  .vsrc{font-family:var(--mono);font-size:10px;color:var(--dimmer)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="brand">◉ OPERADOR</div>
+  <div class="sub">VOZ · GOOGLE CLOUD · v1</div>
+  <a href="#veredicto"><span class="n">00</span>Veredicto</a>
+  <a href="#frameworks"><span class="n">01</span>Frameworks</a>
+  <a href="#decision"><span class="n">02</span>Fork vs build</a>
+  <a href="#arquitectura"><span class="n">03</span>Arquitectura</a>
+  <a href="#modelos"><span class="n">04</span>Modelos Google</a>
+  <a href="#escl"><span class="n">05</span>El gap es-CL</a>
+  <a href="#integracion"><span class="n">06</span>Integración PWA</a>
+  <a href="#costos"><span class="n">07</span>Costos & latencia</a>
+  <a href="#riesgos"><span class="n">08</span>Riesgos</a>
+  <a href="#gemini"><span class="n">09</span>Gemini Live</a>
+  <a href="#fuentes"><span class="n">10</span>Fuentes</a>
+</nav>
+
+<main>
+  <div class="hero">
+    <span class="tag"><span class="dot"></span>INFORME DE INVESTIGACIÓN · VERIFICADO</span>
+    <h1>Lazo de voz del Operador ADHD<br>sobre Google Cloud STT + TTS</h1>
+    <p class="lead" style="margin-top:16px">Qué repositorio forkear, qué construir a medida, qué modelos de Google usar para español de Chile, y cómo enchufarlo a la PWA push-to-talk que ya está en producción — manteniendo a Claude como cerebro.</p>
+    <div class="meta">FECHA <b>2026-05-26</b> &nbsp;·&nbsp; MÉTODO <b>4 agentes con verificación de fuentes</b> &nbsp;·&nbsp; PROYECTO GCP <b>project-8ffa7350-0598-4129-976</b> &nbsp;·&nbsp; FRONTEND <b>sudamerica-ai.github.io/operador-adhd</b></div>
+  </div>
+
+  <!-- 00 VEREDICTO -->
+  <section id="veredicto">
+    <h2><span class="hash">#00</span>Veredicto en 3 frases</h2>
+    <div class="verdict">
+      <div class="vcard">
+        <div class="vh">→ Fase 1 (hoy): push-to-talk</div>
+        <p><strong>Construye un proxy delgado propio</strong> (~250–400 líneas, Node o Python) en Cloud Run: recibe el audio de la PWA, llama a <strong>Google STT (Chirp 2)</strong>, pasa el texto a <strong>Claude vía OpenRouter</strong> con el contrato <code>{say, actions}</code> que ya existe, sintetiza con <strong>Google TTS (Gemini 2.5 Flash)</strong> y devuelve audio + JSON. Un framework completo no aporta nada al patrón POST y choca con el sandbox que mata sockets.</p>
+      </div>
+      <div class="vcard cyan">
+        <div class="vh">→ Fase 2 (streaming): adopta Pipecat</div>
+        <p><strong>Pipecat</strong> (<code>pipecat-ai/pipecat</code>, BSD-2, activo) es el único framework con Google STT+TTS de primera clase, <code>OpenRouterLLMService</code> con Claude, y WebRTC peer-to-peer que conecta el navegador directo a Cloud Run <em>sin</em> media server. Migra cuando necesites resultados parciales, barge-in y baja latencia — no antes.</p>
+      </div>
+      <div class="vcard alert">
+        <div class="vh">→ Descartado: Gemini Live</div>
+        <p>Speech-to-speech nativo, elegante y de baja latencia, <strong>pero te obliga a usar Gemini como cerebro</strong>. No puedes inyectar la respuesta de Claude en mitad de la sesión. Viola la restricción central. Reevaluar solo si Google expone "trae tu propio LLM" en Live.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01 FRAMEWORKS -->
+  <section id="frameworks">
+    <h2><span class="hash">#01</span>Frameworks evaluados · rúbrica 1–5</h2>
+    <p>Cada celda verificada abriendo el repo, su README, su código de servicios y su actividad de commits/releases (2025–2026). Vapi quedó fuera: es SaaS, no auto-hospedable en Cloud Run.</p>
+    <div class="tscroll">
+    <table>
+      <thead><tr>
+        <th>Criterio</th><th>Pipecat</th><th>LiveKit Agents</th><th>Vocode</th><th>Bolna</th><th>TEN</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Licencia</td><td class="win">BSD-2</td><td>Apache-2</td><td>MIT</td><td>MIT</td><td>Apache+restr.</td></tr>
+        <tr><td>Último release</td><td class="win">v1.2.1 · may-26</td><td>v1.5.12 · may-26</td><td class="no">muerto nov-24</td><td>v0.10.64</td><td>activo</td></tr>
+        <tr><td>Google STT+TTS nativo</td><td><span class="pill ok">1ª clase · ADC</span></td><td><span class="pill ok">1ª clase · ADC</span></td><td><span class="pill mid">sin verificar</span></td><td><span class="pill no">no existe</span></td><td><span class="pill no">ausente</span></td></tr>
+        <tr><td>LLM Claude/OpenRouter</td><td><span class="pill ok">OpenRouterLLMService</span></td><td><span class="pill mid">openai-compat</span></td><td><span class="pill mid">Anthropic</span></td><td><span class="pill mid">LiteLLM</span></td><td><span class="pill no">no verif.</span></td></tr>
+        <tr><td>PWA + Cloud Run</td><td><span class="pill mid">STUN/TURN</span></td><td><span class="pill no">requiere SFU</span></td><td><span class="pill no">telefonía</span></td><td><span class="pill no">Redis</span></td><td><span class="pill no">Agora</span></td></tr>
+        <tr><td>Streaming RT</td><td><span class="pill ok">sí</span></td><td><span class="pill ok">el mejor</span></td><td><span class="pill mid">telefonía</span></td><td><span class="pill mid">WS</span></td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>Camino a wearable</td><td><span class="pill ok">multimodal</span></td><td><span class="pill ok">multimodal</span></td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill mid">pesado</span></td></tr>
+        <tr class="winner-row"><td><strong>TOTAL /45</strong></td><td class="score win">37</td><td class="score">35</td><td class="score">14</td><td class="score">21</td><td class="score">18</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="vsrc" style="margin-top:14px">Repos: github.com/pipecat-ai/pipecat · livekit/agents · vocodedev/vocode-core · bolna-ai/bolna · TEN-framework/ten-framework</p>
+    <div class="grid2" style="margin-top:18px">
+      <div class="mcard"><div class="mt">RECHAZADOS</div>
+        <p style="font-size:13px;margin:0"><strong>Vocode</strong> — sin commits desde nov-2024, sin WebRTC de navegador, sin OpenRouter.<br><strong>Bolna</strong> — no soporta Google STT/TTS en absoluto; requiere Redis; telefonía.<br><strong>TEN</strong> — sin Google verificado; atado a Agora (SFU propietario); complejidad C/C++/Rust.</p>
+      </div>
+      <div class="mcard"><div class="mt">VIABLES</div>
+        <p style="font-size:13px;margin:0"><strong>Pipecat</strong> — gana por integración Google nativa + OpenRouter + WebRTC sin media server. Bugs abiertos a vigilar: PTT #3872, audio choppy SmallWebRTC.<br><strong>LiveKit</strong> — transporte WebRTC superior, pero exige un <strong>servidor SFU aparte</strong> (VM, UDP, Redis) → rompe "solo Cloud Run".</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 DECISION -->
+  <section id="decision">
+    <h2><span class="hash">#02</span>Fork vs. build a medida → híbrido por fases</h2>
+    <div class="grid2">
+      <div class="vcard">
+        <div class="vh">Fase 1 — BUILD a medida</div>
+        <p style="font-size:14px">El lazo es un solo endpoint <code>POST /chat</code>: blob → STT → Claude (contrato <code>{say,actions}</code>) → TTS → audio+JSON. <strong>~250–400 líneas.</strong> Riesgo bajo, 100% testeable con unit tests <em>sin socket</em> (encaja con el sandbox que mata puertos en escucha).</p>
+      </div>
+      <div class="vcard cyan">
+        <div class="vh">Fase 2 — ADOPTA Pipecat</div>
+        <p style="font-size:14px">Cuando entre el streaming (parciales mientras hablas, barge-in, baja latencia), Pipecat ya resuelve VAD + interrupciones + transporte. Migra <strong>entonces</strong>. Forkearlo hoy = heredar ~60 servicios y 2 bugs para resolver un POST simple.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 ARQUITECTURA -->
+  <section id="arquitectura">
+    <h2><span class="hash">#03</span>Arquitectura recomendada</h2>
+<pre class="diagram">
+<span class="d">┌──────────────────────────────┐        ┌─────────────────────────────────────────────────┐</span>
+<span class="d">│</span> <span class="g">PWA</span>  (GitHub Pages)          <span class="d">│</span>        <span class="d">│</span> <span class="g">BACKEND PROXY</span>  (Cloud Run · us-central1)        <span class="d">│</span>
+<span class="d">│</span> sudamerica-ai.github.io      <span class="d">│</span>        <span class="d">│</span> service account adjunto → ADC automático        <span class="d">│</span>
+<span class="d">│</span>                              <span class="d">│</span> HTTPS  <span class="d">│</span>                                                 <span class="d">│</span>
+<span class="d">│</span> MediaRecorder (push-to-talk) <span class="d">│</span> ─────► <span class="d">│</span> POST /chat:                                      <span class="d">│</span>
+<span class="d">│</span>  Chrome → webm/opus          <span class="d">│</span> blob   <span class="d">│</span>  ① <span class="g">STT</span>  Speech-to-Text V2 · <b>Chirp 2</b>           <span class="d">│</span>
+<span class="d">│</span>  iOS    → mp4/AAC            <span class="d">│</span>        <span class="d">│</span>       es-419 · AutoDetectDecodingConfig          <span class="d">│</span>
+<span class="d">│</span>                              <span class="d">│</span>        <span class="d">│</span>  ② <span class="g">LLM</span>  <b>Claude Sonnet 4.6</b> vía OpenRouter      <span class="d">│</span>
+<span class="d">│</span> reproduce audio ◄────────────<span class="d">│</span> JSON + <span class="d">│</span>       contrato {say, actions}  (sin cambios)    <span class="d">│</span>
+<span class="d">│</span> ejecuta actions[]            <span class="d">│</span> audio  <span class="d">│</span>  ③ <span class="g">TTS</span>  Text-to-Speech · <b>Gemini 2.5 Flash</b>     <span class="d">│</span>
+<span class="d">│</span>                              <span class="d">│</span>        <span class="d">│</span>       es-419 · voz Aoede + prompt de estilo     <span class="d">│</span>
+<span class="d">└──────────────────────────────┘        <span class="d">│</span>  ④ devuelve {say, actions} + audio blob          <span class="d">│</span>
+                                         <span class="d">└─────────────────────────────────────────────────┘</span>
+  <span class="a">▲</span> credenciales Google NUNCA en el cliente · CORS limitado al origen GitHub Pages
+    OPENROUTER_API_KEY como Cloud Run secret · iOS: ffmpeg transcode mp4 → LINEAR16
+</pre>
+    <div class="grid2" style="margin-top:8px">
+      <div class="mcard"><div class="mt">TRANSPORTE</div>
+        <p style="font-size:13px;margin:0"><code>POST</code> simple (blob completo al soltar el botón). Sin WebSocket en Fase 1 → <strong>testeable sin socket</strong>. Streaming (WS↔gRPC) llega en Fase 2 con Pipecat.</p></div>
+      <div class="mcard"><div class="mt">CREDENCIALES</div>
+        <p style="font-size:13px;margin:0">Service account adjunto a Cloud Run vía <strong>ADC</strong>; los client libraries refrescan el token (~1h) solos. <strong>No</strong> usar API key ni <code>GOOGLE_APPLICATION_CREDENTIALS</code>. Roles: <code>roles/speech.client</code> + rol usuario TTS.</p></div>
+    </div>
+  </section>
+
+  <!-- 04 MODELOS -->
+  <section id="modelos">
+    <h2><span class="hash">#04</span>Modelos Google concretos</h2>
+    <div class="grid2">
+      <div class="mcard">
+        <div class="mt">SPEECH-TO-TEXT</div>
+        <div class="mv">Chirp 2 (V2)</div>
+        <div class="kv"><span class="k">ENDPOINT</span><span class="v mono">us-central1-speech<wbr>.googleapis.com</span></div>
+        <div class="kv"><span class="k">IDIOMA</span><span class="v">es-419</span></div>
+        <div class="kv"><span class="k">FASE 1</span><span class="v">Recognize síncrono (REST)</span></div>
+        <div class="kv"><span class="k">FASE 2</span><span class="v">StreamingRecognize (gRPC)</span></div>
+        <div class="kv"><span class="k">ENCODING</span><span class="v">AutoDetect · WEBM_OPUS</span></div>
+        <div class="kv"><span class="k">POR QUÉ</span><span class="v" style="color:var(--green)">es-419 solo lo da Chirp 2</span></div>
+      </div>
+      <div class="mcard">
+        <div class="mt">TEXT-TO-SPEECH</div>
+        <div class="mv">Gemini 2.5 Flash TTS</div>
+        <div class="kv"><span class="k">IDIOMA</span><span class="v">es-419 (Preview)</span></div>
+        <div class="kv"><span class="k">VOZ</span><span class="v">Aoede · Leda · Kore</span></div>
+        <div class="kv"><span class="k">CONTROL</span><span class="v" style="color:var(--green)">tono por prompt</span></div>
+        <div class="kv"><span class="k">STREAMING</span><span class="v">sí (nov-2025)</span></div>
+        <div class="kv"><span class="k">LÍMITE</span><span class="v">5.000 bytes/request</span></div>
+        <div class="kv"><span class="k">FALLBACK</span><span class="v">es-US-Chirp3-HD-Aoede</span></div>
+      </div>
+    </div>
+    <div class="callout cyan" style="margin-top:18px">
+      <div class="ct">PROMPT DE ESTILO PARA TTS</div>
+      <p style="margin:0;font-family:var(--mono);font-size:13px;color:var(--txt)">"Habla de manera cálida, clara y tranquilizadora, con ritmo pausado."</p>
+      <p style="margin:8px 0 0;font-size:13px;color:var(--dim)">Gemini-TTS es la única familia que permite dirigir el tono por prompt — clave para un compañero TDAH cálido y no robótico. El acento latino neutro (es-419) es aceptable para Chile.</p>
+    </div>
+  </section>
+
+  <!-- 05 ES-CL GAP -->
+  <section id="escl">
+    <h2><span class="hash">#05</span>Hallazgo crítico: el gap de es-CL</h2>
+    <div class="callout">
+      <div class="ct">⚠ es-CL no existe en los modelos modernos de Google</div>
+      <p style="margin:0">El español de Chile (<code>es-CL</code>) solo está en los modelos <em>telephony</em> (baja calidad). Pedirlo en Chirp da error de idioma no soportado. La ruta práctica es <strong>es-419</strong> (latinoamericano neutro).</p>
+    </div>
+    <div class="tscroll">
+    <table>
+      <thead><tr><th>Capa / modelo</th><th>es-CL</th><th>es-419</th><th>es-US / es-ES</th></tr></thead>
+      <tbody>
+        <tr><td>STT Chirp 2</td><td><span class="pill no">no</span></td><td class="win">✓ (solo aquí)</td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>STT Chirp 3</td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>STT telephony</td><td><span class="pill mid">sí (baja cal.)</span></td><td>—</td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>TTS Chirp 3 HD</td><td><span class="pill no">no</span></td><td><span class="pill no">no</span></td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>TTS Gemini-TTS</td><td><span class="pill no">no</span></td><td class="win">✓ (Preview)</td><td><span class="pill ok">sí</span></td></tr>
+        <tr><td>TTS Neural2</td><td><span class="pill no">no</span></td><td>—</td><td>es-ES, es-MX</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:14px"><strong>Ruta definitiva:</strong> STT <code>chirp_2 + es-419</code> · TTS <code>gemini-2.5-flash-tts + es-419</code>. Bonus: el endpoint <code>global</code> <strong>no</strong> sirve para Chirp — hay que usar región, y no hay región Chirp en Sudamérica → <code>us-central1</code> (~150–200 ms RTT desde Chile).</p>
+  </section>
+
+  <!-- 06 INTEGRACION -->
+  <section id="integracion">
+    <h2><span class="hash">#06</span>Plan de integración con la PWA existente</h2>
+    <p>Repo verificado <code>github.com/sudamerica-ai/operador-adhd</code> (público). Toda la lógica vive en un único <code>app/index.html</code>. Hoy: <strong>Web Speech API</strong> + backend Cloudflare Worker + ElevenLabs. El contrato <code>{say, actions}</code> (<code>start_focus</code>, <code>stop_focus</code>, <code>set_context</code>, <code>save_note</code>, <code>if_then</code>, <code>celebrate</code>) es limpio y <strong>no cambia</strong>.</p>
+    <ol class="steps">
+      <li><strong>Backend nuevo en Cloud Run</strong> (us-central1): servicio con <code>POST /chat</code> y <code>POST /tts</code>. Adjuntar service account; <code>roles/speech.client</code> + rol TTS; <code>OPENROUTER_API_KEY</code> como secret.</li>
+      <li><strong>STT en el backend:</strong> recibir blob → <code>AutoDetectDecodingConfig</code> → <code>chirp_2</code> / <code>es-419</code> → <code>Recognize</code> síncrono. Rama iOS: si <code>Content-Type: audio/mp4</code> → ffmpeg a LINEAR16 16 kHz.</li>
+      <li><strong>Cerebro:</strong> reusar tal cual la llamada a Claude vía OpenRouter con <code>{say, actions}</code>. Solo cambia de dónde viene el texto.</li>
+      <li><strong>TTS en el backend:</strong> <code>gemini-2.5-flash-tts</code> / <code>es-419</code> / voz Aoede + prompt; trocear si > 4.000 chars; devolver OGG/MP3.</li>
+      <li><strong>Frontend <code>app/index.html</code>:</strong> cambiar <code>webkitSpeechRecognition</code> por <code>MediaRecorder</code> + <code>getSupportedMimeType()</code>; al soltar, POST del blob; reproducir el audio; <code>actions[]</code> sigue igual. Apuntar <code>cfg.apiUrl</code> al nuevo backend.</li>
+      <li><strong>CORS:</strong> backend con <code>Access-Control-Allow-Origin: https://sudamerica-ai.github.io</code> y preflight <code>OPTIONS</code> (el blob dispara preflight por Content-Type).</li>
+      <li><strong>PWA real:</strong> añadir <code>manifest.json</code> + <code>sw.js</code> (hoy no existen) para instalabilidad y permiso de micrófono.</li>
+      <li><strong>Latencia:</strong> <code>--min-instances=1</code> para matar el cold start; medir; pasar a streaming solo si molesta.</li>
+    </ol>
+  </section>
+
+  <!-- 07 COSTOS -->
+  <section id="costos">
+    <h2><span class="hash">#07</span>Costos & latencia · 1 usuario, ~2 h voz/día</h2>
+    <h3>Costo mensual estimado</h3>
+    <div class="bar"><span class="lbl">STT · Chirp 2</span><div class="track"><div class="fill" style="width:18%"></div></div><span class="amt">~$5–20</span></div>
+    <div class="bar"><span class="lbl">TTS · Gemini Flash</span><div class="track"><div class="fill" style="width:54%"></div></div><span class="amt">~$54</span></div>
+    <div class="bar"><span class="lbl">— alt. Neural2</span><div class="track"><div class="fill" style="width:36%;opacity:.5"></div></div><span class="amt">~$36</span></div>
+    <div class="bar"><span class="lbl">— alt. Chirp 3 HD</span><div class="track"><div class="fill" style="width:67%;opacity:.5"></div></div><span class="amt">~$67</span></div>
+    <div class="bar"><span class="lbl">Cloud Run</span><div class="track"><div class="fill" style="width:5%"></div></div><span class="amt">$0–5</span></div>
+    <div class="bar"><span class="lbl">LLM Claude</span><div class="track"><div class="fill" style="width:30%;background:linear-gradient(90deg,var(--amber),var(--green))"></div></div><span class="amt">ya en uso</span></div>
+    <p style="margin-top:12px"><strong>Total infra voz ≈ $60–80/mes</strong> (vs. stack actual: Web Speech gratis + ElevenLabs). Cloud Run cae dentro del free tier (2M req / 360k vCPU-s); +$3–5 si <code>min-instances=1</code>.</p>
+
+    <h3 style="margin-top:30px">Latencia extremo-a-extremo (warm)</h3>
+    <div class="tscroll">
+    <table>
+      <thead><tr><th>Etapa</th><th>Latencia típica</th><th>Nota</th></tr></thead>
+      <tbody>
+        <tr><td>Navegador → Cloud Run (POST)</td><td class="mono">50–150 ms</td><td>según cercanía de región</td></tr>
+        <tr><td>Cold start Cloud Run</td><td class="mono" style="color:var(--alert)">500–2.000 ms</td><td>eliminar con min-instances=1</td></tr>
+        <tr><td>STT síncrono (~15 s audio)</td><td class="mono">1.000–3.000 ms</td><td>benchmark comunidad 2025</td></tr>
+        <tr><td>Claude TTFT (OpenRouter)</td><td class="mono">500–2.000 ms</td><td>streaming reduce percibido</td></tr>
+        <tr><td>TTS (texto corto)</td><td class="mono">75–300 ms</td><td>Neural2/Flash</td></tr>
+        <tr><td>Cloud Run → navegador</td><td class="mono">50–150 ms</td><td>audio de vuelta</td></tr>
+        <tr class="winner-row"><td><strong>TOTAL warm</strong></td><td class="mono win">~2–5 s</td><td>cold start suma 0.5–2 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="margin-top:12px">Para bajar el <em>time-to-first-audio</em> en Fase 2: streaming STT + LLM por tokens + TTS por frases + colocación regional. Para push-to-talk, 2–5 s es aceptable (el usuario espera una pausa de "pensar").</p>
+  </section>
+
+  <!-- 08 RIESGOS -->
+  <section id="riesgos">
+    <h2><span class="hash">#08</span>Riesgos & gotchas verificados</h2>
+    <div class="gota"><span class="num">01</span><span class="gt"><b>global no sirve para Chirp</b> → usar <code>us-central1-speech.googleapis.com</code>. Cambiar la location del proyecto.</span></div>
+    <div class="gota"><span class="num">02</span><span class="gt"><b>es-CL inexistente</b> en modelos modernos → usar <code>es-419</code>; pedir es-CL da error.</span></div>
+    <div class="gota"><span class="num">03</span><span class="gt"><b>es-419 en streaming es incierto</b> (batch tiene más cobertura) → empezar con Recognize síncrono; validar empíricamente.</span></div>
+    <div class="gota"><span class="num">04</span><span class="gt"><b>Streaming STT es solo gRPC</b>; el navegador no se conecta directo → el backend hace puente WS↔gRPC (Fase 2).</span></div>
+    <div class="gota"><span class="num">05</span><span class="gt"><b>iOS Safari produce mp4/AAC, no WebM</b> → transcodificar con ffmpeg; detectar con <code>isTypeSupported()</code>.</span></div>
+    <div class="gota"><span class="num">06</span><span class="gt"><b>TTS: límite duro 5.000 bytes/request</b> → trocear respuestas largas y concatenar audio.</span></div>
+    <div class="gota"><span class="num">07</span><span class="gt"><b>CORS:</b> GitHub Pages no setea headers → el backend maneja origen + preflight. No mezclar <code>*</code> con credenciales.</span></div>
+    <div class="gota"><span class="num">08</span><span class="gt"><b>Cold start Cloud Run</b> 0.5–2 s → <code>min-instances=1</code> para UX de voz.</span></div>
+    <div class="gota"><span class="num">09</span><span class="gt"><b>Gemini-TTS es-419 está en Preview</b> → puede cambiar; tener fallback Chirp 3 HD es-US.</span></div>
+    <div class="gota"><span class="num">10</span><span class="gt"><b>Nunca credenciales Google en el cliente</b> ni <code>GOOGLE_APPLICATION_CREDENTIALS</code> en Cloud Run → solo service account adjunto + ADC.</span></div>
+    <div class="gota"><span class="num">11</span><span class="gt"><b>Pipecat (Fase 2):</b> bugs abiertos PTT #3872 y audio choppy SmallWebRTC → verificar contra versión vigente; fallback a WebSocket.</span></div>
+  </section>
+
+  <!-- 09 GEMINI LIVE -->
+  <section id="gemini">
+    <h2><span class="hash">#09</span>Gemini Live — arquitectura comparada</h2>
+    <div class="tscroll">
+    <table>
+      <thead><tr><th>Dimensión</th><th>Gemini Live (s2s nativo)</th><th>STT + Claude + TTS</th></tr></thead>
+      <tbody>
+        <tr><td>Latencia</td><td class="win">mejor (un pipeline)</td><td>+2 saltos (STT, TTS)</td></tr>
+        <tr><td>Claude como cerebro</td><td><span class="pill no">imposible</span></td><td class="win">sí, en cada turno</td></tr>
+        <tr><td>Control de tono</td><td>solo elegir voz</td><td class="win">prompt en síntesis + Claude</td></tr>
+        <tr><td>Continuidad sesión</td><td>máx 15 min</td><td class="win">stateless, sin límite</td></tr>
+        <tr><td>Costo 2h/día</td><td>~$97</td><td class="win">~$55 TTS + STT + Claude</td></tr>
+        <tr><td>Complejidad</td><td class="win">1 WebSocket</td><td>orquestar 3 APIs</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout" style="margin-top:18px">
+      <div class="ct">VEREDICTO</div>
+      <p style="margin:0">Gemini Live es elegante y de baja latencia, <strong>pero Gemini es el cerebro</strong> — no puedes inyectar la respuesta de Claude en mitad de la sesión. Usarlo solo como STT mata su ventaja. <strong>Descartado mientras Claude deba ser el cerebro.</strong></p>
+    </div>
+  </section>
+
+  <!-- 10 FUENTES -->
+  <section id="fuentes">
+    <h2><span class="hash">#10</span>Apéndice de fuentes</h2>
+    <details class="src"><summary>Frameworks de agentes de voz</summary><div class="body"><ul>
+      <li><a href="https://github.com/pipecat-ai/pipecat">github.com/pipecat-ai/pipecat</a> — servicio Google STT V2 con ADC; OpenRouterLLMService con Claude; SmallWebRTCTransport.</li>
+      <li><a href="https://docs.pipecat.ai/server/services/llm/openrouter">docs.pipecat.ai/.../openrouter</a> — Claude vía OpenRouter de primera clase.</li>
+      <li><a href="https://github.com/livekit/agents">github.com/livekit/agents</a> — plugin Google; requiere servidor SFU aparte (issue #1692 Cloud Run).</li>
+      <li><a href="https://github.com/vocodedev/vocode-core">vocode-core</a> · <a href="https://github.com/bolna-ai/bolna">bolna</a> · <a href="https://github.com/TEN-framework/ten-framework">ten-framework</a> — rechazados.</li>
+    </ul></div></details>
+    <details class="src"><summary>Google Speech-to-Text (STT)</summary><div class="body"><ul>
+      <li><a href="https://cloud.google.com/speech-to-text/docs/models/chirp-2">Chirp 2</a> — GA us-central1, es-419, streaming.</li>
+      <li><a href="https://cloud.google.com/speech-to-text/docs/speech-to-text-supported-languages">Idiomas soportados V2</a> — es-419 solo Chirp 2; es-CL solo telephony.</li>
+      <li><a href="https://cloud.google.com/speech-to-text/docs/encoding">Encoding</a> — WEBM_OPUS aceptado directo.</li>
+      <li><a href="https://github.com/GoogleCloudPlatform/python-docs-samples/blob/main/speech/snippets/transcribe_chirp.py">transcribe_chirp.py</a> — esqueleto oficial.</li>
+    </ul></div></details>
+    <details class="src"><summary>Google Text-to-Speech (TTS) & Gemini Live</summary><div class="body"><ul>
+      <li><a href="https://cloud.google.com/text-to-speech/docs/gemini-tts">Gemini-TTS</a> — es-419 Preview, control por prompt, streaming nov-2025.</li>
+      <li><a href="https://cloud.google.com/text-to-speech/docs/chirp3-hd">Chirp 3 HD</a> — único con streaming garantizado; sin es-419.</li>
+      <li><a href="https://cloud.google.com/text-to-speech/pricing">Pricing TTS</a> · <a href="https://ai.google.dev/gemini-api/docs/pricing">Gemini API pricing</a>.</li>
+      <li><a href="https://ai.google.dev/gemini-api/docs/live-api">Gemini Live API</a> — s2s nativo, cerebro = Gemini.</li>
+    </ul></div></details>
+    <details class="src"><summary>Cloud Run, auth, audio en navegador</summary><div class="body"><ul>
+      <li><a href="https://cloud.google.com/run/docs/securing/service-identity">Cloud Run service identity / ADC</a> — service account adjunto, sin key file.</li>
+      <li><a href="https://cloud.google.com/run/docs/triggering/websockets">Cloud Run WebSockets</a> — soportado, timeout máx 60 min.</li>
+      <li><a href="https://cloud.google.com/run/pricing">Cloud Run pricing</a> — free tier 2M req.</li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder">MDN MediaRecorder</a> · <a href="https://webkit.org/blog/11353/mediarecorder-api/">WebKit blog</a> — iOS produce mp4/AAC.</li>
+    </ul></div></details>
+    <footer>
+      OPERADOR ADHD · investigación del lazo de voz Google Cloud · 2026-05-26<br>
+      Toda afirmación sobre repos/APIs fue verificada en su fuente. "Preview" y los IDs de rol IAM de TTS deben re-confirmarse antes de producción (cambian rápido).<br>
+      Documento canónico: <code>REPORTE.md</code> · 🤖 Generated with Claude Code
+    </footer>
+  </section>
+</main>
+</div>
+</body>
+</html>
